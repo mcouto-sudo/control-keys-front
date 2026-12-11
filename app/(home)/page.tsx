@@ -4,13 +4,14 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useKeyMovements } from "@/hooks/useKeyMovements";
 import { useBarcodeScanner } from "@/hooks/useBarcodeScanner";
 import { useDialogModal } from "@/hooks/useDialogModal";
+import { PermissionGate } from "@/components/common/PermissionGate";
 import {
   DialogModal,
   MovementFormCard,
   KeyBoardCard,
   MovementHistoryCard,
   NotFoundCollaboratorPrompt,
-    CollaboratorLabelPrintModal,
+  CollaboratorLabelPrintModal,
   LabelCollaboratorTarget,
 } from "@/components";
 
@@ -67,7 +68,7 @@ export default function HomePage() {
     [users, activeUserPublicId]
   );
 
-  // 1. Vincula o colaborador recém-criado e pergunta se deseja imprimir a etiqueta
+  // Vincula o colaborador recém-criado e pergunta se deseja imprimir a etiqueta
   const handleCollaboratorCreatedAndAskPrint = useCallback(
     (
       createdCollaborator: Parameters<typeof handleSelectCreatedCollaborator>[0]
@@ -195,11 +196,13 @@ export default function HomePage() {
         <MovementHistoryCard movements={movements} />
       </main>
 
-      <NotFoundCollaboratorPrompt
-        searchedTerm={notFoundLookupTerm}
-        onDismiss={dismissNotFoundAlert}
-        onCollaboratorCreated={handleCollaboratorCreatedAndAskPrint}
-      />
+      <PermissionGate permission="collaborators.create">
+        <NotFoundCollaboratorPrompt
+          searchedTerm={notFoundLookupTerm}
+          onDismiss={dismissNotFoundAlert}
+          onCollaboratorCreated={handleCollaboratorCreatedAndAskPrint}
+        />
+      </PermissionGate>
 
       <CollaboratorLabelPrintModal
         isOpen={Boolean(collaboratorToPrint)}

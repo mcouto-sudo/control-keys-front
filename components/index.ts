@@ -77,3 +77,9 @@ export type {
   HistoryStatusFilter,
 } from "@/components/movements/MovementHistoryCard";
 export { NotFoundCollaboratorPrompt } from "@/components/movements/NotFoundCollaboratorPrompt";
+
+export { RoleFormModal } from "@/components/permissions/RoleFormModal";
+export type { RoleFormModalProps } from "@/components/permissions/RoleFormModal";
+
+export { UserAccessModal } from "@/components/permissions/UserAccessModal";
+export type { UserAccessModalProps } from "@/components/permissions/UserAccessModal";

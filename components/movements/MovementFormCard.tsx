@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LuKeyRound,
   LuArrowUpRight,
@@ -12,6 +12,7 @@ import {
   LuRefreshCw,
 } from "react-icons/lu";
 import { CustomSelect } from "@/components";
+import { useAccessControl } from "@/hooks/useAccessControl";
 import { OperationMode } from "@/hooks/useKeyMovements";
 import { BoardKeyItem, KeyMovementFormErrors } from "@/types/keyMovement";
 import { CommonKeyOption } from "@/types/common";
@@ -69,6 +70,32 @@ export function MovementFormCard({
   onSubmit,
 }: MovementFormCardProps) {
   const [userSearchTerm, setUserSearchTerm] = useState("");
+  const { hasPermission, isAdmin, isAuthenticated } = useAccessControl();
+
+  const requiredPermission =
+    operationMode === "CHECKOUT" ? "movements.checkout" : "movements.checkin";
+  const canConfirmMovement = hasPermission(requiredPermission);
+  const isSubmitDisabled = submitting || !canConfirmMovement;
+
+  useEffect(() => {
+    console.log("[MovementFormCard] Permissão do botão:", {
+      operationMode,
+      requiredPermission,
+      isAuthenticated,
+      isAdmin,
+      canConfirmMovement,
+      submitting,
+      isSubmitDisabled,
+    });
+  }, [
+    operationMode,
+    requiredPermission,
+    isAuthenticated,
+    isAdmin,
+    canConfirmMovement,
+    submitting,
+    isSubmitDisabled,
+  ]);
 
   const handleUserSearch = useCallback(
     (term: string) => {
@@ -133,6 +160,15 @@ export function MovementFormCard({
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    console.log("[MovementFormCard] Submit disparado:", {
+      requiredPermission,
+      canConfirmMovement,
+      isSubmitDisabled,
+    });
+    if (!canConfirmMovement) {
+      console.warn("[MovementFormCard] Bloqueado por falta de permissão:", requiredPermission);
+      return;
+    }
     onSubmit(e);
   };
 
@@ -371,11 +407,20 @@ export function MovementFormCard({
 
         <button
           type="submit"
-          disabled={submitting}
-          className={`w-full py-3 px-4 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-60 ${
-            operationMode === "CHECKOUT"
-              ? "bg-hef-gradient hover:opacity-95"
-              : "bg-emerald-600 hover:bg-emerald-700"
+          disabled={isSubmitDisabled}
+          title={
+            !canConfirmMovement
+              ? operationMode === "CHECKOUT"
+                ? "Sem permissão para registrar retirada"
+                : "Sem permissão para registrar devolução"
+              : undefined
+          }
+          className={`w-full py-3 px-4 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition ${
+            !canConfirmMovement
+              ? "bg-slate-400 dark:bg-slate-700 cursor-not-allowed opacity-60"
+              : operationMode === "CHECKOUT"
+              ? "bg-hef-gradient hover:opacity-95 cursor-pointer disabled:opacity-60"
+              : "bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-60"
           }`}
         >
           <LuCheck className="w-4 h-4" />

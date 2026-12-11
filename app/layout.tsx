@@ -4,6 +4,7 @@ import "./globals.css";
 import { ReduxProvider } from "@/providers/ReduxProvider";
 import { AppHeader } from "@/components";
 import { SsoProvider } from "@/providers/SsoProvider";
+import packageJson from "../package.json";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,6 +37,15 @@ export default function RootLayout({
           <SsoProvider>
             <div className="flex-1">{children}</div>
           </SsoProvider>
+          <footer className="no-print border-t border-borderSubtle bg-surface py-3 px-4 text-center text-xs text-secondary">
+            Desenvolvido por{" "}
+            <span className="font-semibold text-primary">Murilo Couto</span>
+            {packageJson?.version && (
+              <span className="ml-2 font-mono text-[11px] text-secondary/80">
+                • v{packageJson.version}
+              </span>
+            )}
+          </footer>
         </ReduxProvider>
       </body>
     </html>

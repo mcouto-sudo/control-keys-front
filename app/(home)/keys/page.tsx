@@ -24,6 +24,7 @@ import {
   PrintableA4Sheets,
   KeysTable,
 } from "@/components";
+import { PermissionGate } from "@/components/common/PermissionGate";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { clearKeyFeedback } from "@/store/slices/keySlice";
 import { useKeys, HasCopyFilter } from "@/hooks/useKeys";
@@ -276,15 +277,6 @@ export default function KeysPage() {
     setSelectedKeysMap({});
   }, []);
 
-  // Lista completa de chaves selecionadas em todas as páginas visitadas
-  const selectedKeysList = useMemo<KeyTableItem[]>(() => {
-    const currentById = new Map(keys.map((k) => [k.public_id, k]));
-
-    return selectedIds
-      .map((id) => currentById.get(id) ?? selectedKeysMap[id])
-      .filter((item): item is KeyTableItem => Boolean(item));
-  }, [selectedIds, keys, selectedKeysMap]);
-
   /** Mescla os itens selecionados (de qualquer página) com os dados e qr_code retornados pelo POST /keys/qrcodes/batch */
   const batchPrintableKeys = useMemo<SelectedKeyItem[]>(() => {
     if (selectedIds.length === 0) return [];
@@ -509,14 +501,16 @@ export default function KeysPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-hef-gradient text-white shadow-xs hover:opacity-95 transition cursor-pointer"
-            >
-              <LuPlus className="w-4 h-4" />
-              Nova Chave
-            </button>
+            <PermissionGate permission="keys.create">
+              <button
+                type="button"
+                onClick={handleOpenCreateModal}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-hef-gradient text-white shadow-xs hover:opacity-95 transition cursor-pointer"
+              >
+                <LuPlus className="w-4 h-4" />
+                Nova Chave
+              </button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -836,14 +830,16 @@ export default function KeysPage() {
               </span>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenBatchLabelsModal}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-badge-bg text-badge-text font-semibold border border-brand/30 hover:opacity-90 transition cursor-pointer"
-                >
-                  <LuPrinter className="w-3.5 h-3.5" />
-                  Imprimir etiquetas
-                </button>
+                <PermissionGate permission="keys.view">
+                  <button
+                    type="button"
+                    onClick={handleOpenBatchLabelsModal}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-badge-bg text-badge-text font-semibold border border-brand/30 hover:opacity-90 transition cursor-pointer"
+                  >
+                    <LuPrinter className="w-3.5 h-3.5" />
+                    Imprimir etiquetas
+                  </button>
+                </PermissionGate>
 
                 <button
                   type="button"
@@ -853,15 +849,17 @@ export default function KeysPage() {
                   Desmarcar
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleDeleteSelected}
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer"
-                >
-                  <LuTrash2 className="w-3.5 h-3.5" />
-                  Excluir selecionadas
-                </button>
+                <PermissionGate permission="keys.delete">
+                  <button
+                    type="button"
+                    onClick={handleDeleteSelected}
+                    disabled={submitting}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 disabled:opacity-50 transition cursor-pointer"
+                  >
+                    <LuTrash2 className="w-3.5 h-3.5" />
+                    Excluir selecionadas
+                  </button>
+                </PermissionGate>
               </div>
             </div>
           )}
@@ -893,152 +891,156 @@ export default function KeysPage() {
       </main>
 
       {/* Modal Etiqueta Individual */}
-      {qrModalOpen && selectedKey && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden text-primary">
-            <div className="no-print px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-primary">
-                  Etiqueta da Chave
-                </h3>
-                <p className="text-xs text-secondary font-mono mt-0.5">
-                  Código: {selectedKey.identifier_code}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCloseQrModal}
-                className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-subtle cursor-pointer"
-              >
-                <LuX className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              {loadingQrCode ? (
-                <div className="h-40 flex items-center justify-center text-xs text-secondary">
-                  Carregando dados da etiqueta...
+      <PermissionGate permission="keys.view">
+        {qrModalOpen && selectedKey && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full shadow-xl overflow-hidden text-primary">
+              <div className="no-print px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-primary">
+                    Etiqueta da Chave
+                  </h3>
+                  <p className="text-xs text-secondary font-mono mt-0.5">
+                    Código: {selectedKey.identifier_code}
+                  </p>
                 </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-4 bg-subtle rounded-xl border border-borderSubtle px-4">
-                  <KeyLabelSingleView keyItem={selectedKey} />
-                </div>
-              )}
-            </div>
-
-            <div className="no-print px-5 py-3.5 border-t border-borderSubtle bg-subtle/50 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-secondary">
-                <span>Folha A4:</span>
-                <span className="px-2.5 py-1 rounded-md border bg-badge-bg border-brand/30 text-badge-text font-semibold">
-                  Retrato (20/folha)
-                </span>
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={isPrinting || loadingQrCode}
-                  onClick={() => triggerPrintSheets([selectedKey], "portrait")}
-                  className="inline-flex items-center justify-center gap-1.5 bg-hef-gradient hover:opacity-95 disabled:opacity-50 text-white font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
-                >
-                  <LuPrinter className="w-3.5 h-3.5" />
-                  {isPrinting ? "Preparando..." : "Imprimir Etiqueta"}
-                </button>
                 <button
                   type="button"
                   onClick={handleCloseQrModal}
-                  className="px-3.5 py-2 font-semibold text-secondary hover:text-primary bg-surface border border-borderSubtle rounded-xl transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-subtle cursor-pointer"
                 >
-                  Fechar
+                  <LuX className="w-4 h-4" />
                 </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {loadingQrCode ? (
+                  <div className="h-40 flex items-center justify-center text-xs text-secondary">
+                    Carregando dados da etiqueta...
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-4 bg-subtle rounded-xl border border-borderSubtle px-4">
+                    <KeyLabelSingleView keyItem={selectedKey} />
+                  </div>
+                )}
+              </div>
+
+              <div className="no-print px-5 py-3.5 border-t border-borderSubtle bg-subtle/50 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 text-secondary">
+                  <span>Folha A4:</span>
+                  <span className="px-2.5 py-1 rounded-md border bg-badge-bg border-brand/30 text-badge-text font-semibold">
+                    Retrato (20/folha)
+                  </span>
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isPrinting || loadingQrCode}
+                    onClick={() => triggerPrintSheets([selectedKey], "portrait")}
+                    className="inline-flex items-center justify-center gap-1.5 bg-hef-gradient hover:opacity-95 disabled:opacity-50 text-white font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                  >
+                    <LuPrinter className="w-3.5 h-3.5" />
+                    {isPrinting ? "Preparando..." : "Imprimir Etiqueta"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseQrModal}
+                    className="px-3.5 py-2 font-semibold text-secondary hover:text-primary bg-surface border border-borderSubtle rounded-xl transition cursor-pointer"
+                  >
+                    Fechar
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </PermissionGate>
 
       {/* Modal Etiquetas Selecionadas */}
-      {batchLabelsModalOpen && batchPrintableKeys.length > 0 && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface border border-borderSubtle rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden text-primary">
-            <div className="no-print px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-primary">
-                  Etiquetas Selecionadas ({batchPrintableKeys.length})
-                </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  {isMultiSelection
-                    ? "Pré-visualização em folha A4 (88mm × 23mm · borda tracejada)"
-                    : "Pré-visualização individual da etiqueta selecionada"}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCloseBatchLabelsModal}
-                className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-subtle cursor-pointer"
-              >
-                <LuX className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="min-h-0 flex-1 overflow-y-auto p-5">
-              {loadingBatchQrCode ? (
-                <div className="h-44 flex items-center justify-center text-xs text-secondary">
-                  Carregando QR Codes das etiquetas selecionadas...
+      <PermissionGate permission="keys.view">
+        {batchLabelsModalOpen && batchPrintableKeys.length > 0 && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-surface border border-borderSubtle rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden text-primary">
+              <div className="no-print px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-primary">
+                    Etiquetas Selecionadas ({batchPrintableKeys.length})
+                  </h3>
+                  <p className="text-xs text-secondary mt-0.5">
+                    {isMultiSelection
+                      ? "Pré-visualização em folha A4 (88mm × 23mm · borda tracejada)"
+                      : "Pré-visualização individual da etiqueta selecionada"}
+                  </p>
                 </div>
-              ) : isMultiSelection ? (
-                <div className="p-4 sm:p-6 bg-subtle rounded-xl border border-borderSubtle flex flex-col items-center gap-6">
-                  <div className="w-full max-w-190 bg-white border border-slate-300 p-4 sm:p-6 shadow-xs overflow-x-auto">
-                    <PrintableA4Sheets
-                      keys={batchPrintableKeys}
-                      orientation="portrait"
-                      className="a4-preview-mode"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-6 bg-subtle rounded-xl border border-borderSubtle px-4">
-                  <KeyLabelSingleView keyItem={batchPrintableKeys[0]} />
-                </div>
-              )}
-            </div>
-
-            <div className="no-print px-5 py-3.5 border-t border-borderSubtle bg-subtle/50 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-secondary">
-                <span>Orientação A4:</span>
-                <span className="px-2.5 py-1 rounded-md border bg-badge-bg border-brand/30 text-badge-text font-semibold">
-                  Retrato (20/folha)
-                </span>
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={isPrinting || loadingBatchQrCode}
-                  onClick={() =>
-                    triggerPrintSheets(batchPrintableKeys, "portrait")
-                  }
-                  className="inline-flex items-center justify-center gap-1.5 bg-hef-gradient hover:opacity-95 disabled:opacity-50 text-white font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
-                >
-                  <LuPrinter className="w-3.5 h-3.5" />
-                  {isPrinting
-                    ? "Preparando..."
-                    : isMultiSelection
-                    ? "Imprimir Todas"
-                    : "Imprimir Etiqueta"}
-                </button>
                 <button
                   type="button"
                   onClick={handleCloseBatchLabelsModal}
-                  className="px-3.5 py-2 font-semibold text-secondary hover:text-primary bg-surface border border-borderSubtle rounded-xl transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-subtle cursor-pointer"
                 >
-                  Fechar
+                  <LuX className="w-4 h-4" />
                 </button>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                {loadingBatchQrCode ? (
+                  <div className="h-44 flex items-center justify-center text-xs text-secondary">
+                    Carregando QR Codes das etiquetas selecionadas...
+                  </div>
+                ) : isMultiSelection ? (
+                  <div className="p-4 sm:p-6 bg-subtle rounded-xl border border-borderSubtle flex flex-col items-center gap-6">
+                    <div className="w-full max-w-190 bg-white border border-slate-300 p-4 sm:p-6 shadow-xs overflow-x-auto">
+                      <PrintableA4Sheets
+                        keys={batchPrintableKeys}
+                        orientation="portrait"
+                        className="a4-preview-mode"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-6 bg-subtle rounded-xl border border-borderSubtle px-4">
+                    <KeyLabelSingleView keyItem={batchPrintableKeys[0]} />
+                  </div>
+                )}
+              </div>
+
+              <div className="no-print px-5 py-3.5 border-t border-borderSubtle bg-subtle/50 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 text-secondary">
+                  <span>Orientação A4:</span>
+                  <span className="px-2.5 py-1 rounded-md border bg-badge-bg border-brand/30 text-badge-text font-semibold">
+                    Retrato (20/folha)
+                  </span>
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isPrinting || loadingBatchQrCode}
+                    onClick={() =>
+                      triggerPrintSheets(batchPrintableKeys, "portrait")
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 bg-hef-gradient hover:opacity-95 disabled:opacity-50 text-white font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                  >
+                    <LuPrinter className="w-3.5 h-3.5" />
+                    {isPrinting
+                      ? "Preparando..."
+                      : isMultiSelection
+                      ? "Imprimir Todas"
+                      : "Imprimir Etiqueta"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseBatchLabelsModal}
+                    className="px-3.5 py-2 font-semibold text-secondary hover:text-primary bg-surface border border-borderSubtle rounded-xl transition cursor-pointer"
+                  >
+                    Fechar
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </PermissionGate>
 
       {/* Modal Cadastro / Edição */}
       <KeyFormModal
@@ -1065,17 +1067,19 @@ export default function KeysPage() {
       <DialogModal {...dialog.dialogProps} />
 
       {/* Portal de Impressão */}
-      {isMounted &&
-        printQueueKeys.length > 0 &&
-        createPortal(
-          <div data-print-portal="true" className="print-only">
-            <PrintableA4Sheets
-              keys={printQueueKeys}
-              orientation={printOrientation}
-            />
-          </div>,
-          document.body
-        )}
+      <PermissionGate permission="keys.view">
+        {isMounted &&
+          printQueueKeys.length > 0 &&
+          createPortal(
+            <div data-print-portal="true" className="print-only">
+              <PrintableA4Sheets
+                keys={printQueueKeys}
+                orientation={printOrientation}
+              />
+            </div>,
+            document.body
+          )}
+      </PermissionGate>
     </div>
   );
 }

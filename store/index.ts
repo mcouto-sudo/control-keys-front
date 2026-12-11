@@ -7,8 +7,10 @@ import keyReducer from "./slices/keySlice";
 import keyMovementReducer from "./slices/keyMovementSlice";
 import commonReducer from "./slices/commonSlice";
 import userReducer from "./slices/userSlice";
-import rootSaga from "./sagas/rootSaga";
+import permissionReducer from "./slices/permissionSlice";
+import screenReducer from "./slices/screenSlice";
 import PrinterReducer from "./slices/printerSlice";
+import rootSaga from "./sagas/rootSaga";
 
 const sagaMiddleware = createSagaMiddleware();
 
@@ -19,6 +21,8 @@ export const store = configureStore({
     keyMovements: keyMovementReducer,
     common: commonReducer,
     users: userReducer,
+    permissions: permissionReducer,
+    screens: screenReducer,
     printers: PrinterReducer,
   },
   middleware: (getDefaultMiddleware) =>

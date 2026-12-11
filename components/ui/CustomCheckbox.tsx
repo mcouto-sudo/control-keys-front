@@ -50,10 +50,10 @@ export function CustomCheckbox({
         }`}
       >
         {indeterminate ? (
-          <LuMinus className="w-3 h-3 stroke-[3] text-white" />
+          <LuMinus className="w-3 h-3 stroke-3 text-white" />
         ) : (
           <LuCheck
-            className={`w-3 h-3 stroke-[3] text-white transition-transform duration-150 ${
+            className={`w-3 h-3 stroke-3 text-white transition-transform duration-150 ${
               checked ? "scale-100 opacity-100" : "scale-0 opacity-0"
             }`}
           />

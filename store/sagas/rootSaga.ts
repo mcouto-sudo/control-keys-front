@@ -4,6 +4,8 @@ import { keySaga } from "./keySaga";
 import { keyMovementSaga } from "./keyMovementSaga";
 import { commonSaga } from "./commonSaga";
 import { userSaga } from "./userSaga";
+import { permissionSaga } from "./permissionSaga";
+import { screenSaga } from "./screenSaga";
 import { printerSaga } from "./printerSaga";
 
 export default function* rootSaga() {
@@ -13,6 +15,8 @@ export default function* rootSaga() {
     fork(keyMovementSaga),
     fork(commonSaga),
     fork(userSaga),
+    fork(permissionSaga),
+    fork(screenSaga),
     fork(printerSaga),
   ]);
 }

@@ -25,6 +25,7 @@ import {
   DialogModal,
   Input,
 } from "@/components";
+import { PermissionGate } from "@/components/common/PermissionGate";
 import {
   CollaboratorRowItem,
   CollaboratorSortField,
@@ -450,28 +451,32 @@ export default function CollaboratorsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleManualSync}
-              disabled={isLoading || syncingSso}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-subtle hover:bg-badge-bg text-primary border border-borderSubtle transition cursor-pointer disabled:opacity-50"
-            >
-              <LuRefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isLoading || syncingSso ? "animate-spin" : ""
-                }`}
-              />
-              {syncingSso ? "Sincronizando..." : "Sincronizar"}
-            </button>
+            <PermissionGate permission="collaborators.sync">
+              <button
+                type="button"
+                onClick={handleManualSync}
+                disabled={isLoading || syncingSso}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-subtle hover:bg-badge-bg text-primary border border-borderSubtle transition cursor-pointer disabled:opacity-50"
+              >
+                <LuRefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    isLoading || syncingSso ? "animate-spin" : ""
+                  }`}
+                />
+                {syncingSso ? "Sincronizando..." : "Sincronizar"}
+              </button>
+            </PermissionGate>
 
-            <button
-              type="button"
-              onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-hef-gradient text-white shadow-xs hover:opacity-95 transition cursor-pointer"
-            >
-              <LuPlus className="w-4 h-4" />
-              Novo Colaborador
-            </button>
+            <PermissionGate permission="collaborators.create">
+              <button
+                type="button"
+                onClick={handleOpenCreateModal}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-hef-gradient text-white shadow-xs hover:opacity-95 transition cursor-pointer"
+              >
+                <LuPlus className="w-4 h-4" />
+                Novo Colaborador
+              </button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -702,14 +707,16 @@ export default function CollaboratorsPage() {
 
               <div className="flex items-center gap-2">
                 {selectedIds.length === 1 && selectedCollaborators[0] && (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLabelPrint(selectedCollaborators[0])}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-badge-bg text-badge-text border border-brand/30 font-semibold hover:opacity-90 cursor-pointer"
-                  >
-                    <LuPrinter className="w-3.5 h-3.5" />
-                    Imprimir Etiqueta
-                  </button>
+                  <PermissionGate permission="collaborators.view">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenLabelPrint(selectedCollaborators[0])}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-badge-bg text-badge-text border border-brand/30 font-semibold hover:opacity-90 cursor-pointer"
+                    >
+                      <LuPrinter className="w-3.5 h-3.5" />
+                      Imprimir Etiqueta
+                    </button>
+                  </PermissionGate>
                 )}
 
                 <button
@@ -719,15 +726,18 @@ export default function CollaboratorsPage() {
                 >
                   Desmarcar
                 </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleConfirmBatchDelete}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-                >
-                  <LuTrash2 className="w-3.5 h-3.5" />
-                  Excluir Selecionados
-                </button>
+
+                <PermissionGate permission="collaborators.delete">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleConfirmBatchDelete}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                  >
+                    <LuTrash2 className="w-3.5 h-3.5" />
+                    Excluir Selecionados
+                  </button>
+                </PermissionGate>
               </div>
             </div>
           )}
@@ -759,11 +769,13 @@ export default function CollaboratorsPage() {
       </main>
 
       {/* Modais */}
-      <CollaboratorQrModal
-        collaborator={activeQrTarget}
-        loading={loadingQrCode}
-        onClose={handleCloseQrModal}
-      />
+      <PermissionGate permission="collaborators.view">
+        <CollaboratorQrModal
+          collaborator={activeQrTarget}
+          loading={loadingQrCode}
+          onClose={handleCloseQrModal}
+        />
+      </PermissionGate>
 
       <CollaboratorDetailsModal
         collaborator={activeDetailsTarget}
@@ -780,12 +792,14 @@ export default function CollaboratorsPage() {
         onUpdateSubmit={updateCollaborator}
       />
 
-      <CollaboratorLabelPrintModal
-        isOpen={labelPrintOpen}
-        collaborator={activeLabelTarget}
-        loading={loadingQrCode}
-        onClose={handleCloseLabelPrint}
-      />
+      <PermissionGate permission="collaborators.view">
+        <CollaboratorLabelPrintModal
+          isOpen={labelPrintOpen}
+          collaborator={activeLabelTarget}
+          loading={loadingQrCode}
+          onClose={handleCloseLabelPrint}
+        />
+      </PermissionGate>
 
       <DialogModal {...dialog.dialogProps} />
     </div>
