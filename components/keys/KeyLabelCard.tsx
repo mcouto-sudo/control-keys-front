@@ -13,7 +13,7 @@ export type KeyLabelItem = SelectedKeyItem & {
 export interface KeyLabelCardProps {
   keyItem: KeyLabelItem;
   faepaLogoSrc?: string;
-  /** Força a exibição da flag de COPIA na etiqueta */
+  /** Exibe a flag de COPIA na etiqueta apenas quando selecionado */
   isCopy?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -196,7 +196,7 @@ export function KeyLabelCard({
   }, [keyItem.qr_code]);
 
   const formattedNumber = formatKeyNumber(keyItem);
-  const showCopyFlag = Boolean(isCopy || keyItem.has_copy);
+  const showCopyFlag = Boolean(isCopy);
 
   const halfWidthPct = "49.6%";
   const dividerWidthPx = Math.max(1.4, Math.round(1.8 * scale));
